@@ -14,18 +14,19 @@ Execute the plan directly via parallel subagents. **Do NOT stop to ask between t
 
 For each batch of parallelizable tasks from the plan:
 
-1. **Launch two subagents in parallel via the Agent tool** (single message, two tool calls):
-   - Agent A — `subagent_type: "general-purpose"`, `isolation: "worktree"`, `model: "sonnet"`. Prompt includes: the contract, the brainstorm result, the relevant task from the plan, and this strict instruction:
-     > "You may only CREATE or MODIFY these files: `<plan's file list for this task>`. Files outside this list are read-only — do NOT touch them. If you discover you need to modify a file outside the list, STOP and report `SCOPE EXPANSION REQUIRED: <path> — <reason>` instead of making the change. Do NOT modify the contract file `<contract path>` under any circumstances — that file is frozen."
+1. **Launch two subagents in parallel via the Agent tool** (single message, two tool calls). Both work directly in the feature worktree from Step 3 — do **not** pass `isolation: "worktree"`, which would strand their changes in separate checkouts the gate never sees. Split the task's file list first: test files go to Agent A, implementation files to Agent B, no path on both lists.
+   - Agent A — `subagent_type: "general-purpose"`, `model: "sonnet"`. Prompt includes: the contract, the brainstorm result, the relevant task from the plan, and this strict instruction:
+     > "You may only CREATE or MODIFY these files: `<this agent's half of the task's file list>`. Files outside this list are read-only — do NOT touch them. If you discover you need to modify a file outside the list, STOP and report `SCOPE EXPANSION REQUIRED: <path> — <reason>` instead of making the change. Do NOT modify the contract file `<contract path>` under any circumstances — that file is frozen."
    - Agent A writes **tests** for the contract piece.
-   - Agent B — `subagent_type: "general-purpose"`, `isolation: "worktree"`, `model: "sonnet"`. Agent B writes the **implementation** for the contract piece, against the same file list constraint.
+   - Agent B — `subagent_type: "general-purpose"`, `model: "sonnet"`, same prompt with its own file list. Agent B writes the **implementation** for the contract piece.
+   - Neither agent runs the full test suite or commits: the other half may not exist yet. The gate in item 3 is the first run on the combined state.
 
 2. **Wait for both agents to return.**
 
 3. **Run the deterministic gate on the combined changes:**
    - Write the plan's file list for this task to a temp file (one path per line; include the contract file and its `.sha256` baseline — they are gate plumbing, not scope violations). If the plan marked files "read-only reference", write those globs to a second temp file.
    - Run:
-     `bash <plugin>/scripts/quality-gate.sh --pwd <worktree> --test-cmd "<project test command>" --plan-list <temp plan file> --contract <contract path> --readonly-globs <temp globs file>`
+     `bash <plugin>/scripts/quality-gate.sh --pwd <feature worktree> --test-cmd "<project test command>" --plan-list <temp plan file> --contract <contract path> --readonly-globs <temp globs file>`
    - It emits JSON with per-check results (`hygiene`, `secrets`, `scope`, `tests`). Interpret:
      - **`hygiene`, `secrets`, or `tests` fail** → auto-gate blocker: STOP + report (same failure flow as Step 6.5).
      - **`scope` fail** → apply the guard rails from its detail JSON: `contract_changed: true` or any `readonly_touched` entry → STOP + report; more than **2** `files_outside_plan` → STOP + report; 1–2 files outside the plan → note them in the report and continue.
