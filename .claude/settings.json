@@ -33,16 +33,6 @@
           }
         ]
       }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "echo 'COMPACT-SAVE REQUIRED: Before summarizing, invoke the vladyslav:compact-save skill inline. Call mempalace_add_drawer with room=\"compact-save\", recording: current task (1-2 sentences), recently modified files, last key decision, and next action. This must complete before compaction begins.'"
-          }
-        ]
-      }
     ]
   }
 }

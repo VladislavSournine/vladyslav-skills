@@ -5,9 +5,9 @@
 > `~/.claude/CLAUDE.md`. Private project data (project names, personal stats, people)
 > has been removed.
 >
-> Sections that reference `vladyslav:*` skills, MemPalace, or compact-save require this
+> Sections that reference `vladyslav:*` skills or MemPalace require this
 > plugin and the **MemPalace MCP server** installed. If you don't use those, drop the
-> MemPalace / QSave / Compact-Save sections — the rest is infrastructure-agnostic.
+> MemPalace / QSave sections — the rest is infrastructure-agnostic.
 
 ## Code Navigation — Prefer LSP over Grep
 
@@ -216,22 +216,3 @@ This rule complements the Blast Radius Rule (which governs agent-driven scope ex
 - Use `gh pr create --base develop ...` explicitly for every PR.
 - Promote `develop → main` manually as a separate, batched merge — one staging point controls what reaches the release line.
 - If the repo has no integration branch, ask the user before falling back to `main`.
-
-## Compact-Save Continuity
-
-> Requires the `vladyslav:compact-save` skill + MemPalace MCP. Skip if unused.
-
-`vladyslav:compact-save` automatically records task state to MemPalace before context compaction (via `PreCompact` hook). Load it back at two trigger points:
-
-**Session start** — at the start of any session in a project that maps to a wing:
-1. Run `mempalace_search` with `wing=<current-wing>`, `room="compact-save"`, `query="compact-save created_at"`, `limit=3`.
-2. If at least one result exists and its `created_at` is within the last 24 hours, take the newest drawer. Prefix the FIRST response in the session with:
-   > ℹ Compact-save found: `<task>` (from `<created_at>`). Next: `<next>`. Continue?
-3. Then proceed with the user's request. Do NOT block. Pure information.
-
-**After compaction** — when you detect a compaction system message in the conversation:
-1. Run the same search above.
-2. If a compact-save exists, silently restore context (task, files_modified, last_decision, next) into your working memory.
-3. No user notification needed — just pick up where you left off.
-
-This runs once per trigger, not per message. If the user says "ignore memory", skip this check.

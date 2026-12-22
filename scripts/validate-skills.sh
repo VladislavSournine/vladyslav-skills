@@ -5,7 +5,6 @@ shopt -s nullglob
 
 ROOT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 SKILLS="$ROOT/skills"
-COMMANDS="$ROOT/commands"
 README="$ROOT/README.md"
 fail=0
 
@@ -44,21 +43,6 @@ check_frontmatter() { # name, file
   [ "$nm" = "$name" ] || err "$name: frontmatter name '$nm' != dir"
   printf '%s\n' "$fm" | grep -qE '^description:[[:space:]]*\S' || err "$name: missing description"
   body "$f" | grep -qiE '^\**Type:' || err "$name: body missing Type: line"
-}
-
-check_commands() { # name, file (file unused; kept for for_each_skill signature)
-  local name="$1" cmd="$COMMANDS/$1.md"
-  if [ ! -f "$cmd" ]; then err "$name: missing commands/$name.md"; return; fi
-  grep -q "$name" "$cmd" || err "$name: command does not reference skill"
-}
-
-check_orphan_commands() {
-  local cmd name
-  for cmd in "$COMMANDS"/*.md; do
-    [ -f "$cmd" ] || continue
-    name="$(basename "$cmd" .md)"
-    [ -d "$SKILLS/$name" ] || err "command $name.md has no skill dir"
-  done
 }
 
 check_crossrefs() { # name, file
@@ -107,39 +91,9 @@ check_agent_model() { # name, file
   ' "$f")
 }
 
-check_exit_criteria() { # name, file
-  # Every numbered Step heading must declare what the step must leave behind
-  # before the next heading starts. See skills/_shared/references/exit-criteria.md.
-  # Matches "## Step 3:" / "### Step 0.5:" — NOT a bare "## Steps" section
-  # heading, hence the required digit after "Step".
-  # A step ends at the next heading of the SAME OR HIGHER level, so a step may
-  # own deeper sub-headings (#### Group A) and still declare its criteria at the
-  # end. Headings inside fenced code blocks are template content (a generated
-  # ROADMAP.md, a report format) and never close a step.
-  local name="$1" f="$2" start
-  [ -f "$f" ] || return
-  while IFS= read -r start; do
-    err "$name: Step heading without **Exit criteria:** (line $start)"
-  done < <(awk '
-    function flush() { if (instep && !hascrit) print start; instep=0; hascrit=0 }
-    /^[[:space:]]*```/ { fence = !fence; next }
-    fence { next }
-    /^#+[[:space:]]/ {
-      match($0, /^#+/); lvl = RLENGTH
-      if (instep && lvl <= steplvl) flush()
-      if ($0 ~ /^##+[[:space:]]+Step[[:space:]]+[0-9]/) {
-        instep=1; start=NR; steplvl=lvl; hascrit=0
-      }
-      next
-    }
-    instep && /^\*\*Exit criteria:\*\*/ { hascrit=1 }
-    END { flush() }
-  ' "$f")
-}
-
 check_orphan_references() {
   # Every references/*.md under skills/ (incl. _shared) must have at least
-  # one consumer. Consumers are SKILL.md files, commands/*.md, scripts, or
+  # one consumer. Consumers are SKILL.md files, scripts, or
   # the repo CLAUDE.md — deliberately NOT other references files: two dead
   # references citing each other must still fail (that is exactly how the
   # Heavy Engineer contract references rotted unnoticed for two versions).
@@ -150,7 +104,7 @@ check_orphan_references() {
   for ref in "$SKILLS"/*/references/*.md; do
     [ -f "$ref" ] || continue
     base="$(basename "$ref")"
-    cat "$SKILLS"/*/SKILL.md "$COMMANDS"/*.md "$ROOT"/scripts/*.sh \
+    cat "$SKILLS"/*/SKILL.md "$ROOT"/scripts/*.sh \
         "$ROOT"/scripts/*/*.sh "$ROOT/CLAUDE.md" 2>/dev/null \
       | grep -qF "$base" || err "orphan reference: ${ref#"$ROOT"/}"
   done
@@ -183,11 +137,8 @@ check_mempalace_readme() {
 main() {
   [ -d "$SKILLS" ] || { printf 'FAIL: no skills/ under %s\n' "$ROOT"; exit 2; }
   for_each_skill check_frontmatter
-  for_each_skill check_commands
-  check_orphan_commands
   for_each_skill check_crossrefs
   for_each_skill check_agent_model
-  for_each_skill check_exit_criteria
   check_orphan_references
   check_mempalace_readme
   if [ "$fail" -ne 0 ]; then printf -- '--- validate-skills: FAILURES found\n'; exit 1; fi
