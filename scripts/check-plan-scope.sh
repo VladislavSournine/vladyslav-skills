@@ -43,7 +43,7 @@ READONLY_GLOBS="${3:-}"
 [ -f "$CONTRACT" ] || { echo "contract file not found: $CONTRACT" >&2; exit 2; }
 
 # Files actually changed in the working tree (staged + unstaged).
-CHANGED="$(git status --porcelain 2>/dev/null | sed -E 's/^.{3}//; s/^.* -> //' | sort -u)"
+CHANGED="$(git status --porcelain --untracked-files=all 2>/dev/null | sed -E 's/^.{3}//; s/^.* -> //' | sort -u)"
 
 # Outside-plan: changed files not in PLAN_LIST.
 PLAN_NORMAL="$(sort -u "$PLAN_LIST")"

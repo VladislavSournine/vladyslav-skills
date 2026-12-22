@@ -27,9 +27,7 @@ Review Swift and SwiftUI code for correctness, modern API usage, and adherence t
 
 If doing a partial review, load only the relevant reference files.
 
-**Exit criteria:** every reference above was loaded and applied to the reviewed files — or, on a partial review, the skipped ones are named; each finding cites a file, a line, and the rule it violates.
-**Evidence:** the findings list, and the reference files actually consulted.
-**Blocker:** a finding with no rule behind it. This skill reports only genuine problems: an empty result on clean code is the correct output, and padding it with style preferences makes every future run less trustworthy.
+Name any reference you skipped. Every finding needs a rule behind it; an empty result on clean code is correct.
 
 
 ## Core Instructions
@@ -51,16 +49,3 @@ Organize findings by file. For each issue:
 3. Show a brief before/after code fix.
 
 Skip files with no issues. End with a prioritized summary of the most impactful changes to make first.
-
-
-## References
-
-- `references/accessibility.md` — Dynamic Type, VoiceOver, Reduce Motion, and other accessibility requirements.
-- `references/api.md` — updating code for modern API, and the deprecated code it replaces.
-- `references/design.md` — guidance for building accessible apps that meet Apple's Human Interface Guidelines.
-- `references/hygiene.md` — making code compile cleanly and be maintainable in the long term.
-- `references/navigation.md` — navigation using `NavigationStack`/`NavigationSplitView`, plus alerts, confirmation dialogs, and sheets.
-- `references/performance.md` — optimizing SwiftUI code for maximum performance.
-- `references/data.md` — data flow, shared state, and property wrappers.
-- `references/swift.md` — tips on writing modern Swift code, including using Swift Concurrency effectively.
-- `references/views.md` — view structure, composition, and animation.

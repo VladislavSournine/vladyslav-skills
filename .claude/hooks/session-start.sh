@@ -10,7 +10,7 @@ set -u
 cat >/dev/null 2>&1 || true
 
 cat <<'EOF'
-[vladyslav-skills] MemPalace wing for this project: `vladyslav-skills`. Search there before re-scanning the codebase. Recent room types: decision, problem, milestone, preference, compact-save.
+[vladyslav-skills] MemPalace wing for this project: `vladyslav-skills`. Search there before re-scanning the codebase. Recent room types: decision, problem, milestone, preference.
 EOF
 
 exit 0

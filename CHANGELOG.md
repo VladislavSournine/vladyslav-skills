@@ -1,5 +1,25 @@
 # Changelog
 
+## v7.0.0
+
+**BREAKING:** 13 skills → 8, `commands/` removed. Based on 35 days of local transcripts and a review of what current models need spelled out. Recover anything removed from git history.
+
+### Removed
+- **`compact-save`** and its `PreCompact` hook. The hook existed only in this repo, so none of the 65 compactions recorded in other projects ever triggered it. Claude Code already summarises the task when it compacts.
+- **`write-docs`**, **`memory-lint`**, **`smoke-test-skills`** — no recorded invocations. Ask for docs directly; run `scripts/validate-skills.sh` directly. `qsave` no longer reconciles against the wing index `memory-lint` generated.
+- **`attach-project`** as a separate skill — merged into `init-project`, which now handles new and existing projects. `scripts/attach-project.sh` is unchanged.
+- **`commands/*.md`** — the wrappers worked around a Claude Code 2.1.138 bug. They now made the `Skill` tool load the wrapper instead of the skill. Slash invocation still works.
+- `validate-skills.sh` checks for command delegation and mandatory exit criteria on every step.
+
+### Changed
+- **All remaining skills shortened** except `swiftui-pro`, which only lost duplicated text. `**Exit criteria:**` / `**Blocker:**` stay where a step can look done without being done. Approval gates, the quality gate, review, security and the no-auto-merge-to-`main` rule are kept.
+- **`add-feature` Manual mode** now runs `owasp-security` on the branch, as the quality mandate already required.
+- `SkillsManual.md`, README and diagrams reduced to match.
+
+### Fixed
+- **`add-feature` Auto mode** — the test and implementation agents ran in separate worktrees with no step combining them before the gate. They now share the feature worktree with disjoint file lists.
+- **`check-plan-scope.sh`** — an unstaged file in a new directory was reported as `dir/` and counted as outside the plan even when listed. Regression test added.
+
 ## v6.1.0
 
 ### Added

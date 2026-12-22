@@ -77,6 +77,11 @@ printf 'rogue\n' > "$R/rogue.txt"
 T "scope: outside-plan file fails" 1 --pwd "$R" --test-cmd true \
   --plan-list "$SCOPE_DIR/plan.txt" --contract "$SCOPE_DIR/contract.md"
 
+# git status collapses an untracked directory to "src/" unless told otherwise
+R="$(make_repo)"; mkdir -p "$R/src/new"; printf 'new\n' > "$R/src/new/f.py"; scope_fixtures "src/new/f.py"
+T "scope: unstaged in-plan file in a new directory passes" 0 --pwd "$R" --test-cmd true \
+  --plan-list "$SCOPE_DIR/plan.txt" --contract "$SCOPE_DIR/contract.md"
+
 R="$(make_repo)"
 T "scope: skipped when no --plan-list (passes)" 0 --pwd "$R" --test-cmd true
 

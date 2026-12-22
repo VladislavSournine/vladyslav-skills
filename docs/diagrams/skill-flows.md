@@ -1,39 +1,24 @@
 # Skill Flows
 
-Simplified lifecycle diagrams for all 17 skills. Render natively on GitHub.
+Simplified lifecycle diagrams for the main skills. Render natively on GitHub.
 
 ---
 
 ## Setup Skills
 
-### init-project — Bootstrap new project from scratch
+### init-project — New project, or structure for an existing one
 
 ```mermaid
 flowchart LR
-    A([/init-project]):::start --> B["Pre-flight Q&A<br/>(Opus main)<br/>mode: minimal | interactive"]
-    B --> C["Run scripts/modules/core.sh<br/>CLAUDE.md · .claude/settings.json<br/>.gitignore · .remember/"]
+    A([/init-project]):::start --> B{New or existing?}
+    B -- existing --> X["detect-stack.sh<br/>attach-project.sh<br/>skip-if-exists"]
+    X --> F
+    B -- new --> C["Run scripts/modules/core.sh<br/>CLAUDE.md · .claude/settings.json<br/>.gitignore · .remember/"]
     C --> D{mode?}
     D -- minimal --> F[Render summary]
     D -- interactive --> E["Opt-in menus<br/>docs · backend-infra · agents<br/>run selected scripts/modules/*.sh"]
     E --> F
-    F --> G([Done → заповни start-project.md]):::done
-
-    classDef start fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
-    classDef done  fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
-```
-
----
-
-### attach-project — Add Claude structure to existing project
-
-```mermaid
-flowchart LR
-    A([/attach-project]):::start --> B["Pre-flight Q&A<br/>(Opus main)"]
-    B --> C[Auto-detect stacks<br/>via scripts/detect-stack.sh]
-    C --> D[Run scripts/attach-project.sh<br/>skip-if-exists scaffolder]
-    D --> E[Parse JSON output]
-    E --> F[Render summary]
-    F --> G([Done → /ingest]):::done
+    F --> G([Done → /ingest or /add-feature]):::done
 
     classDef start fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
     classDef done  fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
@@ -81,7 +66,7 @@ flowchart LR
     AP3 --> J[Execute plan\nsubagents · parallel agents\nguard rails + auto-gate]
     J --> K[Code review]
     K --> L[Merge to dev]
-    L --> M([Architect report\n→ /write-docs]):::done
+    L --> M([Architect report]):::done
 
     classDef start    fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
     classDef done     fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
@@ -107,7 +92,7 @@ flowchart LR
     H --> I{Feedback?}
     I -- yes --> F
     I -- no  --> J[Merge + MemPalace\nproblem record]
-    J --> K([Done → /write-docs]):::done
+    J --> K([Done]):::done
 
     classDef start fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
     classDef done  fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
@@ -135,13 +120,6 @@ flowchart LR
 
 ## Docs, Ship and Memory Skills
 
-### write-docs — one menu-driven skill for stories / tests / project docs
-
-Merged from write-user-stories + write-test-docs + write-project-docs in v5.0.0.
-Flow: pre-flight (CLAUDE.md + mode + required inputs) → read inputs in full →
-generate (stories inline; tests = 2 parallel sonnet agents; project = 3 parallel
-sonnet agents + no-AI-mention gate) → summary.
-
 ### pre-release-check — Final gate before production
 
 ```mermaid
@@ -158,42 +136,4 @@ flowchart LR
 
     classDef start fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
     classDef done  fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
-```
-
----
-
-### compact-save — Snapshot task state before context compaction
-
-```mermaid
-flowchart LR
-    A([PreCompact hook\nor /compact-save]):::start --> B[Detect wing\nfrom pwd]
-    B --> C[Collect from conversation:\ntask · files modified\nlast decision · next action]
-    C --> D[Write MemPalace\ncompact-save drawer\nlatest-wins semantics]
-    D --> E([Saved — auto-loaded\nafter compaction]):::done
-
-    classDef start fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
-    classDef done  fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
-```
-
----
-
-### save — Save a knowledge record to MemPalace
-
-```mermaid
-flowchart LR
-    A([/save]):::start --> B[Detect wing\nfrom pwd]
-    B --> C{Content\nprovided?}
-    C -- no --> D[Ask: what + type\ndecision / preference\nmilestone / problem]
-    C -- yes --> E[Classify room type]
-    D --> E
-    E --> F[Check duplicate\nmempalace_check_duplicate]
-    F --> G{Duplicate\nfound?}
-    G -- yes --> H{{Ask: update /\nnew / cancel}}:::approval
-    G -- no  --> I[Write MemPalace\nadd_drawer]
-    H --> I
-    I --> J([Saved — wing · room · name]):::done
-
-    classDef start    fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
-    classDef done     fill:#d0f0d0,stroke:#006600,color:#003300,font-weight:bold
-    classDef approval fill:#fde7c2,stroke:#a87000,color:#5a3a00,font-weight:bold
 ```
